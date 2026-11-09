@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        $modelClass = config('custom-domains.model', \App\Models\Institution::class);
+        $table = (new $modelClass)->getTable();
+        $column = config('custom-domains.domain_column', 'custom_domain');
+
+        if (! Schema::hasColumn($table, $column)) {
+            Schema::table($table, function (Blueprint $table) use ($column) {
+                $table->string($column)->nullable()->unique();
+            });
+        }
+    }
+
+    public function down(): void
+    {
+        $modelClass = config('custom-domains.model', \App\Models\Institution::class);
+        $table = (new $modelClass)->getTable();
+        $column = config('custom-domains.domain_column', 'custom_domain');
+
+        if (Schema::hasColumn($table, $column)) {
+            Schema::table($table, function (Blueprint $table) use ($column) {
+                $table->dropUnique([$column]);
+                $table->dropColumn($column);
+            });
+        }
+    }
+};
+
